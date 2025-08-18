@@ -11,8 +11,6 @@ public class KineticTower : MonoBehaviour
     [SerializeField]
     Tower stats;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-
     [SerializeField]
     [Range(0,100)]
     int health = 100;
@@ -22,7 +20,6 @@ public class KineticTower : MonoBehaviour
         gameObject.GetComponent<MeshRenderer>().material = stats.healthyMat;
     }
 
-    // Update is called once per frame
     void Update()
     {
         switch (health)
