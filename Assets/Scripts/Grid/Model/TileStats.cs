@@ -1,23 +1,41 @@
-#nullable enable
-
 using UnityEngine;
 using TileInfo;
 using System.Collections.Generic;
-using UnityEngine.Android;
+using System.Linq;
+
 
 public class TileStats : MonoBehaviour
 {
-    Vector3Int Coordinates;
-    
-    //Add constructor to assign coordinates and other necessary data when created by GridBuilder
 
-    public void SetNeighbours(List<GameObject> neighbours)
+    //Non-Serializeable in editor. Add workaround for debugging purpose
+    SortedDictionary<int, GameObject> angleMap = new SortedDictionary<int, GameObject>();
+
+    [SerializeField]
+    Vector2Int Id;
+
+    //Temporary to view angleMap in editor
+    [SerializeField]
+    private List<GameObject> neighboursObjectList = new List<GameObject>();
+    [SerializeField]
+    private List<int> neighboursKeyList = new List<int>();
+
+
+    public void SetNeighbours(SortedDictionary<int, GameObject> neighbours)
     {
-        neighbouringTiles = neighbours;
+        angleMap = neighbours;
+        angleMap.OrderBy(x => x.Key);
+        neighboursObjectList = angleMap.Values.ToList();
+        neighboursKeyList = angleMap.Keys.ToList();
     }
-
-    //Tile data
-    public List<GameObject> neighbouringTiles;
+    public void SetId(int x, int y)
+    {
+        Id.x = x;
+        Id.y = y;
+    }
+    public Vector2Int GetId()
+    {
+        return Id;
+    }
 
     //Resource Data
     [SerializeField]

@@ -18,6 +18,7 @@ public struct Face
 
 [RequireComponent(typeof(MeshFilter))]
 [RequireComponent(typeof(MeshRenderer))]
+[RequireComponent(typeof(TileStats))]
 public class HexRenderer : MonoBehaviour
 {
 
