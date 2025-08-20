@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using TileInfo;
 
 
 /*
@@ -21,14 +22,36 @@ public class GridBuilder : MonoBehaviour
     public float outerSize = 5;
     public float height = 1;
     public float outline = 1;
-    public Material lightMat;
-    public Material darkMat;
+    public Material MountainMat;
+    public Material CityMat;
+    public Material BarrenMat;
 
+    [Header("Noise Generation")]
+    [Range(0,10)]
+    public float offsetX = 0;
+    float pOffX;
+    [Range(0, 10)]
+    public float offsetY = 0;
+    float pOffY;
+    [Range(0.1f, 10)]
+    public float scale = 1;
+    float pScale;
+
+
+    Texture2D texture;
+    PerlinGenerator noiseGen;
 
     private void OnEnable()
     {
+        noiseGen = new(offsetX, offsetY, scale);
+
         LayoutGrid();
-        SetTileNeighbours();
+        SetTileData();
+
+        texture = noiseGen.GenerateBulkNoise(new Texture2D(gridSize.x, gridSize.y));
+        texture.Apply();
+        GameObject textureRenderer = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        textureRenderer.GetComponent<MeshRenderer>().material.mainTexture = texture;
     }
 
     private void LayoutGrid()
@@ -45,14 +68,40 @@ public class GridBuilder : MonoBehaviour
                 hex.outerSize = outerSize;
                 hex.innerSize = innerSize;
                 hex.height = height;
-                hex.SetMaterial((x + y) % 2 == 0 ? lightMat : darkMat);
                 hex.DrawMesh();
 
                 tile.transform.SetParent(transform, true);
             }
         }
     }
-    
+
+    private void OnValidate()
+    {
+        if(pScale != scale)
+        {
+            pScale = scale;
+            DoNoiseStuff();
+        }
+        if (pOffX != offsetX)
+        {
+            pOffX = offsetX;
+            DoNoiseStuff();
+        }
+        if (pOffY != offsetY)
+        {
+            pOffY = offsetY;
+            DoNoiseStuff();
+        }
+    }
+
+    void DoNoiseStuff()
+    {
+        if(texture != null)
+        {
+            texture = noiseGen.NoiseOnChange(gridSize.x, gridSize.y, offsetX, offsetY, scale, texture);
+            texture.Apply();
+        }
+    }
     public Vector3 GetPositionForHexFromCoordinate(Vector2Int coordinate)
     {
         //Grid
@@ -76,14 +125,16 @@ public class GridBuilder : MonoBehaviour
         return new Vector3(xPos, 0, -yPos);
     }
 
-    private void SetTileNeighbours()
+    private void SetTileData()
     {
         List<GameObject> children = new();
-        //Fetch children to iterate through
+
+        //Fetch children for iterating
         for(int i = 0; i < transform.childCount; i++)
         {
             children.Add(transform.GetChild(i).gameObject);
         }
+
 
         //Iterate through each child it
         foreach(var child in children)
@@ -92,6 +143,21 @@ public class GridBuilder : MonoBehaviour
             TileStats stats = child.GetComponent<TileStats>();
             Vector2Int ID = stats.GetId();
             //List of target ID's to assign
+
+            //Set Tile Type using Perlin Noise
+            stats.Terrain = (TileTerrain)noiseGen.GenerateTargetedNoiseValue(new(ID.x, gridSize.x), new(ID.y, gridSize.y), offsetX, offsetY, scale);
+            switch(stats.Terrain)
+            {
+                case TileTerrain.City:
+                    child.GetComponent<HexRenderer>().SetMaterial(CityMat);
+                    break;
+                case TileTerrain.Barrens:
+                    child.GetComponent<HexRenderer>().SetMaterial(BarrenMat);
+                    break;
+                case TileTerrain.Mountains:
+                    child.GetComponent<HexRenderer>().SetMaterial(MountainMat);
+                    break;
+            }
 
             foreach(var target in children)
             {

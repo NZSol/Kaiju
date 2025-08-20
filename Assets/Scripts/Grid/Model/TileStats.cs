@@ -27,6 +27,10 @@ public class TileStats : MonoBehaviour
         neighboursObjectList = angleMap.Values.ToList();
         neighboursKeyList = angleMap.Keys.ToList();
     }
+    public SortedDictionary<int,GameObject> GetNeighbours()
+    {
+        return angleMap;
+    }
     public void SetId(int x, int y)
     {
         Id.x = x;
@@ -39,9 +43,19 @@ public class TileStats : MonoBehaviour
 
     //Resource Data
     [SerializeField]
-    TileType type;
+    private TileTerrain _terrain;
+    public TileTerrain Terrain
+    {
+        get { return _terrain; }
+        set { _terrain = value; }
+    }
     [SerializeField]
-    Resource resource;
+    private Resource _resource;
+    public Resource Resource
+    {
+        get { return _resource; }
+        set { _resource = value; }
+    }
     [SerializeField]
     Richness richness;
     [SerializeField]

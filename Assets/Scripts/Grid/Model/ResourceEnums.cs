@@ -2,7 +2,7 @@
 
 namespace TileInfo
 {
-    public enum TileType
+    public enum TileTerrain
     {
         City,
         Barrens,
